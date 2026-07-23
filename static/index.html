@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise AI Support Ticket Center</title>
+    <link rel="stylesheet" href="/static/css/styles.css?v=4">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container"></div>
+
+    <!-- Header Navigation (Visible when logged in) -->
+    <nav class="navbar" id="app-nav" style="display: none;">
+        <div class="logo">
+            <i class="fa-solid fa-microchip-ai"></i>
+            <span>AI-Powered Ticket Resolution System</span>
+        </div>
+        <div class="nav-links">
+            <!-- Notifications Bell -->
+            <div class="notification-bell-container" id="notif-bell-trigger">
+                <i class="fa-regular fa-bell fa-lg"></i>
+                <span class="badge-count" id="notif-badge" style="display: none;">0</span>
+                <!-- Notifications Dropdown -->
+                <div class="notifications-dropdown glass-panel" id="notif-dropdown">
+                    <div style="font-weight: 700; font-size: 0.9rem; padding: 10px; border-bottom: 1px solid var(--card-border);">Notifications</div>
+                    <div id="notif-items-list">
+                        <div style="padding: 15px; text-align: center; color: var(--text-muted); font-size: 0.8rem;">No notifications</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-badge" id="user-badge-info">
+                <span id="user-display-name">Loading...</span>
+                <span class="role-tag" id="user-display-role">Role</span>
+            </div>
+            <button class="btn btn-secondary" onclick="logout()" style="padding: 8px 16px; font-size: 0.85rem;">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+
+        <!-- 1. AUTHENTICATION MODULE (LOGIN / REGISTRATION) -->
+        <div id="view-auth" class="glass-panel auth-wrapper">
+            <h2 style="text-align: center; font-weight: 700; font-size: 1.8rem; margin-bottom: 10px; font-family: 'Outfit';">
+                Enterprise Support Portal
+            </h2>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 30px;">
+                AI-Driven Priority Prediction & Knowledge Base Recommendations
+            </p>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="tab-login-btn" onclick="toggleAuthTab('login')">Sign In</div>
+                <div class="auth-tab" id="tab-register-btn" onclick="toggleAuthTab('register')">Register</div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="employee@ticketsystem.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                    Sign In to Portal
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" onsubmit="handleRegister(event)" style="display: none;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" class="form-control" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="reg-email" class="form-control" placeholder="johndoe@ticketsystem.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-password" class="form-control" placeholder="At least 6 characters" required>
+                </div>
+                <div class="form-group">
+                    <label>Department</label>
+                    <select id="reg-department" class="form-control" required>
+                        <option value="">Select Department...</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                    Create Employee Account
+                </button>
+            </form>
+
+            <!-- Demo Quick Logins -->
+            <div class="demo-accounts">
+                <div class="demo-title">Quick Demo Logins</div>
+                <div class="demo-buttons">
+                    <button class="demo-btn" onclick="quickLogin('employee')">
+                        <i class="fa-solid fa-user" style="color: var(--success);"></i> Employee
+                    </button>
+                    <button class="demo-btn" onclick="quickLogin('engineer')">
+                        <i class="fa-solid fa-screwdriver-wrench" style="color: var(--secondary);"></i> Engineer
+                    </button>
+                    <button class="demo-btn" onclick="quickLogin('admin')">
+                        <i class="fa-solid fa-shield-halved" style="color: var(--accent);"></i> Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. MAIN APPLICATION VIEWS (DASHBOARD & WORKSPACE) -->
+        <div id="view-dashboard" class="dashboard-layout" style="display: none;">
+            
+            <!-- Sidebar Panel -->
+            <div class="sidebar glass-panel">
+                <div id="menu-items-container" style="display: flex; flex-direction: column; gap: 8px;">
+                    <!-- Menu items generated dynamically based on roles -->
+                </div>
+            </div>
+
+            <!-- Workspace Panel -->
+            <div class="workspace">
+
+                <!-- View A: Ticket Dashboard Statistics -->
+                <div id="subview-stats" class="subview">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                        <div>
+                            <h2 style="font-size: 1.8rem; font-weight: 700;">Service Dashboard</h2>
+                            <p style="color: var(--text-muted); font-size: 0.85rem;">Operational statistics and workload metrics</p>
+                        </div>
+                        <button class="btn btn-secondary" onclick="exportCSVReport()" id="btn-export-report" style="display: none;">
+                            <i class="fa-solid fa-file-csv"></i> Export CSV Report
+                        </button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="glass-panel stat-card total">
+                            <span class="stat-lbl">Total Tickets</span>
+                            <span class="stat-val" id="stat-total-val">0</span>
+                        </div>
+                        <div class="glass-panel stat-card open">
+                            <span class="stat-lbl">Active / Open</span>
+                            <span class="stat-val" id="stat-open-val">0</span>
+                        </div>
+                        <div class="glass-panel stat-card resolved">
+                            <span class="stat-lbl">Resolved</span>
+                            <span class="stat-val" id="stat-resolved-val">0</span>
+                        </div>
+                        <div class="glass-panel stat-card closed">
+                            <span class="stat-lbl">Closed</span>
+                            <span class="stat-val" id="stat-closed-val">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Workload breakdown section for Admin/Engineers -->
+                    <div id="dashboard-workload-section" class="glass-panel workload-card" style="display: none;">
+                        <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 10px;">
+                            Active Engineer Workload Tracking
+                        </h3>
+                        <div id="workload-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View B: Tickets List -->
+                <div id="subview-tickets-list" class="subview" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                        <div>
+                            <h2 style="font-size: 1.8rem; font-weight: 700;">Support Requests</h2>
+                            <p style="color: var(--text-muted); font-size: 0.85rem;" id="tickets-list-subtitle">Manage and track tickets</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="showSubview('create-ticket')" id="btn-raise-ticket-nav">
+                            <i class="fa-solid fa-plus"></i> Raise New Ticket
+                        </button>
+                    </div>
+
+                    <!-- Filter Bar -->
+                    <div class="glass-panel" style="padding: 16px; margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 150px;">
+                            <select id="filter-status" class="form-control" onchange="loadTickets()">
+                                <option value="">All Statuses</option>
+                                <option value="Open">Open</option>
+                                <option value="Assigned">Assigned</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Waiting for Employee">Waiting for Employee</option>
+                                <option value="Resolved">Resolved</option>
+                                <option value="Closed">Closed</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1; min-width: 150px;">
+                            <select id="filter-priority" class="form-control" onchange="loadTickets()">
+                                <option value="">All Priorities</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                                <option value="Critical">Critical</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" onclick="resetFilters()">Reset Filters</button>
+                    </div>
+
+                    <div class="glass-panel ticket-table-card">
+                        <table class="ticket-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Creator</th>
+                                    <th>Department</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Date Created</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tickets-table-body">
+                                <!-- Generated Dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- View C: Create Ticket Form -->
+                <div id="subview-create-ticket" class="subview" style="display: none;">
+                    <div style="margin-bottom: 25px;">
+                        <h2 style="font-size: 1.8rem; font-weight: 700;">Raise Support Ticket</h2>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;">Our AI model will automatically analyze and predict priority based on your input.</p>
+                    </div>
+
+                    <div class="glass-panel" style="padding: 30px; max-width: 700px;">
+                        <form id="form-create-ticket" onsubmit="submitTicket(event)">
+                            <div class="form-group">
+                                <label>Ticket Summary / Title</label>
+                                <input type="text" id="ticket-title" class="form-control" placeholder="e.g. VPN login connection failing" oninput="triggerPriorityPrediction()" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Full Description & Logs</label>
+                                <textarea id="ticket-description" class="form-control" placeholder="e.g. Getting authentication timed out error code 403 on Cisco AnyConnect when attempting to connect to vpn.corporate.com" oninput="triggerPriorityPrediction()" required></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Category Department</label>
+                                <select id="ticket-department" class="form-control" required>
+                                    <!-- Dynamic -->
+                                </select>
+                            </div>
+
+                            <!-- Real-time AI prediction visual -->
+                            <div class="prediction-box">
+                                <span style="font-weight: 600;"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--secondary);"></i> Real-Time AI Priority Prediction:</span>
+                                <span class="badge-prio low" id="prediction-badge">Calculating...</span>
+                            </div>
+
+                            <div style="margin-top: 30px; display: flex; gap: 15px;">
+                                <button type="submit" class="btn btn-primary">Submit Ticket</button>
+                                <button type="button" class="btn btn-secondary" onclick="showSubview('tickets-list')">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- View D: Ticket Detail View -->
+                <div id="subview-ticket-detail" class="subview" style="display: none;">
+                    <div style="margin-bottom: 20px;">
+                        <button class="btn btn-secondary" onclick="showSubview('tickets-list')" style="padding: 6px 12px; font-size: 0.8rem; margin-bottom: 15px;">
+                            <i class="fa-solid fa-arrow-left"></i> Back to List
+                        </button>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px;">
+                            <h2 style="font-size: 1.8rem; font-weight: 700;" id="detail-title">Ticket Title</h2>
+                            <div style="display: flex; gap: 10px;" id="detail-action-buttons">
+                                <!-- Dynamic control buttons (Assign, Resolve, Close) -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-grid">
+                        <!-- Main Panel (Description, Comments, Attachments) -->
+                        <div class="detail-main">
+                            
+                            <!-- Header detail card -->
+                            <div class="glass-panel ticket-header-block">
+                                <div class="ticket-meta-info">
+                                    <span class="badge-status open" id="detail-status">Status</span>
+                                    <span class="badge-prio medium" id="detail-priority">Priority</span>
+                                    <span id="detail-ai-tag" class="role-tag role-engineer" style="display: none;"><i class="fa-solid fa-brain"></i> AI Predicted</span>
+                                    <span style="color: var(--text-muted); font-size: 0.85rem;"><i class="fa-regular fa-folder"></i> <span id="detail-dept">Dept</span></span>
+                                </div>
+                                <div style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--card-border); padding-bottom: 15px;">
+                                    <span>Raised by: <strong id="detail-creator" style="color: var(--text-main);">User</strong></span>
+                                    <span>Assigned Engineer: <strong id="detail-engineer" style="color: var(--text-main);">Unassigned</strong></span>
+                                </div>
+                                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 10px;">Description</h4>
+                                <p style="line-height: 1.6; font-size: 0.95rem; color: #d1d1d8;" id="detail-description">Description text...</p>
+                            </div>
+
+                            <!-- Resolution details card if solved -->
+                            <div class="glass-panel" id="detail-resolution-box" style="padding: 24px; border: 1px solid rgba(0, 255, 135, 0.2); background: rgba(0, 255, 135, 0.02); display: none;">
+                                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--success); margin-bottom: 10px;"><i class="fa-regular fa-circle-check"></i> Resolution Summary</h4>
+                                <p style="line-height: 1.6; font-size: 0.95rem; color: #d1d1d8;" id="detail-resolution-text">Resolution info...</p>
+                            </div>
+
+                            <!-- Attachments -->
+                            <div class="glass-panel attachment-section">
+                                <h3 style="font-size: 1.1rem; font-weight: 700;">Attachments</h3>
+                                <div class="attachments-list" id="detail-attachments-list">
+                                    <!-- Dynamic -->
+                                </div>
+                                <!-- Upload input form -->
+                                <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--card-border);">
+                                    <form id="form-upload-attachment" onsubmit="uploadAttachment(event)" style="display: flex; gap: 15px; align-items: center;">
+                                        <input type="file" id="attachment-file-input" class="form-control" style="padding: 8px;" required>
+                                        <button type="submit" class="btn btn-secondary" style="padding: 10px 20px;">Upload File</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Comments timeline -->
+                            <div class="glass-panel comments-card">
+                                <h3 style="font-size: 1.1rem; font-weight: 700;">Discussion Thread</h3>
+                                <div class="comments-timeline" id="detail-comments-list">
+                                    <!-- Dynamic list of comments -->
+                                </div>
+                                <form id="form-add-comment" onsubmit="submitComment(event)">
+                                    <div class="form-group" style="margin-bottom: 15px;">
+                                        <textarea id="comment-input-content" class="form-control" placeholder="Write a response/update..." style="min-height: 80px;" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" style="padding: 10px 20px;">Send Comment</button>
+                                </form>
+                            </div>
+
+                        </div>
+
+                        <!-- Sidebar recommendations / details -->
+                        <div class="detail-sidebar">
+                            
+                            <!-- AI ticket recommendation cards -->
+                            <div class="glass-panel recommendations-card" id="detail-recs-panel">
+                                <h3 style="font-size: 1.1rem; font-weight: 700; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fa-solid fa-brain" style="color: var(--secondary);"></i> Similar Solved Cases
+                                </h3>
+                                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 10px; line-height: 1.4;">
+                                    We used TF-IDF vector similarity to match this issue with historically closed tickets in our database.
+                                </p>
+                                <div id="detail-recs-list">
+                                    <!-- Dynamic similar tickets recommendations -->
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View E: Admin Configuration Panel -->
+                <div id="subview-admin-panel" class="subview" style="display: none;">
+                    <div style="margin-bottom: 25px;">
+                        <h2 style="font-size: 1.8rem; font-weight: 700;">Administration Panel</h2>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;">Manage user accounts, assign roles, departments, and register categories.</p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+                        
+                        <!-- Users management panel -->
+                        <div class="glass-panel" style="padding: 24px;">
+                            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 10px;">
+                                System User Registry
+                            </h3>
+                            <div style="overflow-x: auto;">
+                                <table class="ticket-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Department</th>
+                                            <th>Active</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-users-table-body">
+                                        <!-- Dynamic list of user entries -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Department category creations panel -->
+                        <div style="display: flex; flex-direction: column; gap: 30px;">
+                            <div class="glass-panel" style="padding: 24px;">
+                                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 10px;">
+                                    Create New Department
+                                </h3>
+                                <form id="form-create-dept" onsubmit="submitDepartment(event)">
+                                    <div class="form-group">
+                                        <label>Department / Category Name</label>
+                                        <input type="text" id="admin-dept-name" class="form-control" placeholder="e.g. Legal" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" style="width: 100%;">Create Category</button>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- View F: System Audit Logs & Activity Tracks -->
+                <div id="subview-audit-logs" class="subview" style="display: none;">
+                    <div style="margin-bottom: 25px;">
+                        <h2 style="font-size: 1.8rem; font-weight: 700;">System Audit Logs</h2>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;">Trace system events, ticket lifecycle changes, and status transitions.</p>
+                    </div>
+
+                    <div class="glass-panel" style="padding: 24px; max-height: 600px; overflow-y: auto;">
+                        <table class="ticket-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>User</th>
+                                    <th>Action Log</th>
+                                    <th>Ticket ID</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-logs-table-body">
+                                <!-- Dynamic entries -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- UI Interaction Script -->
+    <script src="/static/js/app.js?v=4"></script>
+</body>
+</html>
